@@ -1,0 +1,244 @@
+# Taxonomia completa de cargos do mercado de trabalho brasileiro
+# Utilizada pela interface Streamlit para filtragem dinâmica e mapeamento de buscas sob demanda
+
+macro_areas:
+  tecnologia_dados:
+    nome: "Tecnologia da Informação & Dados"
+    subcategorias:
+      banco_dados:
+        nome: "Banco de Dados & DBA"
+        termos_busca: ["banco de dados", "dba", "administrador de dados", "oracle", "postgresql", "sql server", "pl/sql", "modelagem de dados", "database"]
+      analise_dados_bi:
+        nome: "Análise de Dados & BI"
+        termos_busca: ["analista de dados", "análise de dados", "business intelligence", "power bi", "analytics", "indicadores", "tableau", "sql"]
+      engenharia_dados:
+        nome: "Engenharia de Dados"
+        termos_busca: ["engenharia de dados", "engenheiro de dados", "data engineer", "etl", "pipeline", "big data", "data warehouse"]
+      ciencia_dados_ia:
+        nome: "Ciência de Dados & IA"
+        termos_busca: ["ciência de dados", "cientista de dados", "data science", "machine learning", "inteligência artificial", "gen ai"]
+      governanca_dados:
+        nome: "Governança & Qualidade de Dados"
+        termos_busca: ["governança de dados", "qualidade de dados", "gestão de dados", "data governance", "lgpd"]
+      desenvolvimento_software:
+        nome: "Desenvolvimento de Software"
+        termos_busca: ["desenvolvedor", "programador", "software", "backend", "frontend", "fullstack", "python", "java", "react", "node", "mobile"]
+      suporte_infra_cloud:
+        nome: "Suporte Técnico, Redes & Cloud"
+        termos_busca: ["suporte técnico", "helpdesk", "service desk", "técnico de ti", "infraestrutura", "redes", "cloud", "devops"]
+      qa_testes:
+        nome: "Qualidade de Software (QA)"
+        termos_busca: ["qa", "quality assurance", "testes de software", "analista de testes"]
+      produto_design:
+        nome: "Produto & UX/UI Design"
+        termos_busca: ["product manager", "product owner", "ux designer", "ui designer", "design digital"]
+      seguranca_informacao:
+        nome: "Segurança da Informação"
+        termos_busca: ["segurança da informação", "cyber security", "cibersegurança", "soc"]
+
+  atendimento_call_center:
+    nome: "Atendimento, Telemarketing & CS"
+    subcategorias:
+      telemarketing_receptivo_sac:
+        nome: "Telemarketing Receptivo & SAC"
+        termos_busca: ["telemarketing receptivo", "sac", "atendimento ao cliente", "operador de telemarketing", "operador de atendimento", "call center receptivo", "agendamento"]
+      telemarketing_ativo_vendas:
+        nome: "Telemarketing Ativo & Vendas"
+        termos_busca: ["telemarketing ativo", "televendas", "vendas call center", "promotor de crédito", "consignado"]
+      cobranca_negociacao:
+        nome: "Cobrança & Recuperação"
+        termos_busca: ["cobrança", "operador de cobrança", "recuperação de crédito", "negociador"]
+      backoffice_atendimento:
+        nome: "Backoffice & Apoio Operacional"
+        termos_busca: ["backoffice", "assistente de backoffice", "tratativas"]
+      customer_success:
+        nome: "Customer Success & Suporte"
+        termos_busca: ["customer success", "sucesso do cliente", "suporte ao cliente", "retenção"]
+      supervisao_qualidade:
+        nome: "Supervisão & Monitoria de Qualidade"
+        termos_busca: ["supervisor de call center", "monitor de qualidade", "instrutor de call center"]
+
+  comercial_vendas:
+    nome: "Comercial, Vendas & Varejo"
+    subcategorias:
+      vendas_varejo:
+        nome: "Vendas no Varejo & Balcão"
+        termos_busca: ["vendedor", "vendedora", "consultor de vendas", "atendente de loja", "vendas varejo"]
+      operacao_caixa:
+        nome: "Operação de Caixa"
+        termos_busca: ["operador de caixa", "caixa de loja", "frente de loja"]
+      vendas_externas_b2b:
+        nome: "Vendas Externas & B2B"
+        termos_busca: ["representante comercial", "vendedor externo", "consultor comercial", "executivo de contas"]
+      pre_vendas_sdr:
+        nome: "Pré-Vendas (SDR / BDR)"
+        termos_busca: ["sdr", "bdr", "pré-vendas", "prospecção"]
+      corretagem_seguros:
+        nome: "Corretagem & Imobiliário"
+        termos_busca: ["corretor de imóveis", "corretor de seguros", "correspondente bancário"]
+
+  administrativo_financeiro:
+    nome: "Administração, Finanças & Jurídico"
+    subcategorias:
+      administrativo_geral:
+        nome: "Administrativo & Escritório"
+        termos_busca: ["auxiliar administrativo", "assistente administrativo", "analista administrativo", "secretária", "recepcionista"]
+      financeiro_tesouraria:
+        nome: "Financeiro & Contas"
+        termos_busca: ["auxiliar financeiro", "assistente financeiro", "contas a pagar", "contas a receber", "tesouraria", "faturamento"]
+      contabil_fiscal:
+        nome: "Contabilidade & Fiscal"
+        termos_busca: ["auxiliar contábil", "assistente fiscal", "analista contábil", "tributário"]
+      controladoria_fpa:
+        nome: "Controladoria & FP&A"
+        termos_busca: ["controladoria", "fp&a", "planejamento financeiro", "auditoria"]
+      compras_suprimentos:
+        nome: "Compras & Suprimentos"
+        termos_busca: ["comprador", "assistente de compras", "suprimentos", "procurement"]
+      juridico_compliance:
+        nome: "Jurídico & Compliance"
+        termos_busca: ["assistente jurídico", "advogado", "paralegal", "compliance", "contratos"]
+
+  recursos_humanos:
+    nome: "Recursos Humanos & DP"
+    subcategorias:
+      recrutamento_selecao:
+        nome: "Recrutamento & Seleção"
+        termos_busca: ["recrutamento e seleção", "recrutador", "tech recruiter", "analista de rh"]
+      departamento_pessoal:
+        nome: "Departamento Pessoal (DP)"
+        termos_busca: ["departamento pessoal", "folha de pagamento", "assistente de dp", "benefícios"]
+      treinamento_desenvolvimento:
+        nome: "Treinamento & DHO"
+        termos_busca: ["treinamento e desenvolvimento", "business partner", "dho"]
+      seguranca_trabalho:
+        nome: "Segurança do Trabalho (SST)"
+        termos_busca: ["técnico em segurança do trabalho", "segurança do trabalho", "sst"]
+
+  marketing_comunicacao:
+    nome: "Marketing, Criação & Comunicação"
+    subcategorias:
+      marketing_digital:
+        nome: "Marketing Digital & Performance"
+        termos_busca: ["marketing digital", "tráfego pago", "analista de marketing", "seo", "growth"]
+      redes_sociais_conteudo:
+        nome: "Social Media & Conteúdo"
+        termos_busca: ["social media", "redes sociais", "copywriter", "redator"]
+      design_audiovisual:
+        nome: "Design Gráfico & Audiovisual"
+        termos_busca: ["designer gráfico", "editor de vídeo", "diretor de arte", "motion"]
+      comunicacao_eventos:
+        nome: "Comunicação & Eventos"
+        termos_busca: ["relações públicas", "assessor de imprensa", "endomarketing", "eventos"]
+
+  logistica_transporte:
+    nome: "Logística, Armazenagem & Transporte"
+    subcategorias:
+      almoxarifado_estoque:
+        nome: "Almoxarifado & Estoque"
+        termos_busca: ["almoxarife", "auxiliar de almoxarifado", "estoquista", "inventário"]
+      operacao_deposito:
+        nome: "Operação de Depósito & Expedição"
+        termos_busca: ["auxiliar de logística", "conferente", "separador", "expedição", "operador logístico"]
+      transporte_motoristas:
+        nome: "Transporte, Frotas & Motoristas"
+        termos_busca: ["motorista", "entregador", "motoboy", "caminhoneiro"]
+      planejamento_pcp:
+        nome: "Planejamento Logístico & PCP"
+        termos_busca: ["analista de logística", "pcp", "roteirizador", "supply chain"]
+      comercio_exterior:
+        nome: "Comércio Exterior"
+        termos_busca: ["comércio exterior", "importação", "exportação", "aduaneiro"]
+
+  industria_construcao:
+    nome: "Indústria, Manutenção & Construção"
+    subcategorias:
+      producao_fabrica:
+        nome: "Produção & Linha de Montagem"
+        termos_busca: ["operador de produção", "auxiliar de produção", "linha de montagem", "embalador"]
+      manutencao_tecnica:
+        nome: "Manutenção Elétrica & Mecânica"
+        termos_busca: ["eletricista", "mecânico de manutenção", "eletrotécnico", "refrigeração", "técnico de manutenção"]
+      usinagem_metalurgia:
+        nome: "Usinagem & Metalurgia"
+        termos_busca: ["soldador", "torneiro mecânico", "caldeireiro", "cnc"]
+      maquinas_pesadas:
+        nome: "Operador de Máquinas Pesadas"
+        termos_busca: ["operador de empilhadeira", "empilhadeira", "ponte rolante"]
+      construcao_civil:
+        nome: "Construção Civil & Obras"
+        termos_busca: ["pedreiro", "mestre de obras", "servente", "pintor", "encanador"]
+
+  saude_cuidados:
+    nome: "Saúde, Farmácia & Cuidados"
+    subcategorias:
+      enfermagem:
+        nome: "Enfermagem"
+        termos_busca: ["técnico de enfermagem", "enfermeiro", "auxiliar de enfermagem"]
+      farmacia:
+        nome: "Farmácia & Drogaria"
+        termos_busca: ["farmacêutico", "balconista de farmácia", "atendente de farmácia"]
+      apoio_clinico:
+        nome: "Apoio Clínico & Laboratorial"
+        termos_busca: ["flebotomista", "técnico de laboratório", "radiologia", "recepção hospitalar"]
+      terapias_saude:
+        nome: "Terapias & Saúde Integral"
+        termos_busca: ["fisioterapeuta", "nutricionista", "psicólogo", "odontologia"]
+      cuidadores_estetica:
+        nome: "Cuidadores & Estética"
+        termos_busca: ["cuidador de idosos", "babá", "manicure", "cabeleireiro", "barbeiro", "esteticista"]
+
+  gastronomia_hotelaria:
+    nome: "Alimentos, Gastronomia & Hotelaria"
+    subcategorias:
+      cozinha_preparo:
+        nome: "Cozinha & Preparo"
+        termos_busca: ["cozinheiro", "auxiliar de cozinha", "chapeiro", "padeiro", "confeiteiro", "pizzaiolo"]
+      salao_atendimento:
+        nome: "Salão, Bares & Restaurantes"
+        termos_busca: ["garçom", "garçonete", "atendente de restaurante", "atendente de lanchonete", "bartender"]
+      hotelaria:
+        nome: "Hotelaria & Hospedagem"
+        termos_busca: ["camareira", "recepcionista de hotel", "concierge"]
+
+  servicos_gerais_seguranca:
+    nome: "Serviços Gerais, Limpeza & Segurança"
+    subcategorias:
+      limpeza_conservacao:
+        nome: "Limpeza & ASG"
+        termos_busca: ["auxiliar de serviços gerais", "limpeza", "faxineiro", "zelador"]
+      portaria_acesso:
+        nome: "Portaria & Condomínio"
+        termos_busca: ["porteiro", "controlador de acesso", "vigia"]
+      vigilancia_seguranca:
+        nome: "Vigilância & Prevenção"
+        termos_busca: ["vigilante", "segurança patrimonial", "fiscal de loja"]
+
+  educacao_ensino:
+    nome: "Educação, Ensino & Idiomas"
+    subcategorias:
+      professores_basica:
+        nome: "Educação Básica"
+        termos_busca: ["professor", "professora", "pedagogo", "coordenador pedagógico"]
+      idiomas_cursos:
+        nome: "Idiomas & Cursos Livres"
+        termos_busca: ["professor de inglês", "instrutor", "tutor"]
+      apoio_pedagogico:
+        nome: "Monitoria & Apoio Escolar"
+        termos_busca: ["monitor escolar", "auxiliar de sala", "estágio pedagogia"]
+
+  programas_entrada:
+    nome: "Programas de Entrada & Afirmativos"
+    subcategorias:
+      estagio:
+        nome: "Estágio (Geral / Todas as Áreas)"
+        termos_busca: ["estágio", "estagio", "estagiário", "estagiária"]
+      jovem_aprendiz:
+        nome: "Jovem Aprendiz"
+        termos_busca: ["jovem aprendiz", "aprendiz", "menor aprendiz"]
+      trainee:
+        nome: "Trainee"
+        termos_busca: ["trainee", "programa trainee"]
+      banco_talentos_pcd:
+        nome: "Banco de Talentos & Vagas Afirmativas"
+        termos_busca: ["banco de talentos", "afirmativa", "pcd", "pessoas com deficiência"]

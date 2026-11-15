@@ -1,0 +1,141 @@
+# Configurações do Motor de Filtros e Busca de Vagas
+
+# Piso salarial mínimo para vagas gerais (em Reais)
+piso_salarial_minimo: 1500.00
+
+# Idade máxima (em dias) para considerar uma vaga ainda aberta quando não houver prazo futuro explícito
+dias_maximos_publicacao: 60
+
+# Configurações de localização segmentadas por categoria
+localizacao:
+  # Regra para Computação / Banco de Dados / TI: Abrangência Brasil (qualquer estado ou remoto no país), bloqueia exterior
+  ti_computacao:
+    abrangencia_nacional: true
+    aceitar_remoto: true
+    bloquear_internacional: true
+    termos_internacionais:
+      - "united states"
+      - "usa"
+      - "uruguay"
+      - "montevideo"
+      - "portugal"
+      - "lisboa"
+      - "porto, portugal"
+      - "porto pt"
+      - "europa"
+      - "europe"
+      - "germany"
+      - "alemanha"
+      - "canada"
+      - "canadá"
+      - "spain"
+      - "espanha"
+      - "uk"
+      - "reino unido"
+
+  # Regra para Oportunidades Gerais: Restrita à cidade e região metropolitana do Rio de Janeiro
+  geral:
+    estado_permitido: "RJ"
+    cidades_permitidas:
+      - "Rio de Janeiro"
+      - "Niterói"
+      - "Niteroi"
+      - "Duque de Caxias"
+      - "Nova Iguaçu"
+      - "Nova Iguacu"
+      - "São Gonçalo"
+      - "Sao Goncalo"
+      - "São João de Meriti"
+      - "Sao Joao de Meriti"
+      - "Belford Roxo"
+      - "Magé"
+      - "Mage"
+      - "Itaboraí"
+      - "Itaborai"
+      - "Maricá"
+      - "Marica"
+      - "Nilópolis"
+      - "Nilopolis"
+      - "Mesquita"
+      - "Queimados"
+
+# Nível 1: Termos eliminatórios no TÍTULO da vaga (case-insensitive)
+# Se o título contiver qualquer um desses termos, a vaga é descartada imediatamente.
+eliminatorios_titulo:
+  - "sênior"
+  - "senior"
+  - "sr."
+  - "sr"
+  - "lead"
+  - "especialista"
+  - "coordenador"
+  - "gerente"
+  - "diretor"
+  - "head"
+  - "restaurante"
+  - "lanchonete"
+  - "cozinha"
+  - "garçom"
+  - "garcom"
+  - "chapeiro"
+
+# Nível 2: Padrões contextuais eliminatórios na DESCRIÇÃO da vaga (Regex)
+# Evita falsos positivos como "você trabalhará com desenvolvedores seniores".
+eliminatorios_descricao_regex:
+  - '(?i)\b(?:mínimo\s+de|pelo\s+menos|\d+\+?)\s*(?:anos?)\s+de\s+experi[êe]ncia\b'
+  - '(?i)\bnível\s+s[êe]nior\b'
+  - '(?i)\bcargo\s+s[êe]nior\b'
+
+# Grupos de interesse para pontuação e priorização
+grupos_interesse:
+  # Prioridade 1: Banco de Dados e TI
+  ti_banco_dados:
+    prioridade: 1
+    termos_chave:
+      - "banco de dados"
+      - "database"
+      - "dba"
+      - "sql"
+      - "postgresql"
+      - "postgres"
+      - "mysql"
+      - "oracle"
+      - "sql server"
+      - "dados"
+      - "data analyst"
+      - "data engineer"
+      - "data science"
+      - "engenharia de dados"
+      - "engenheiro de dados"
+      - "analista de dados"
+      - "cientista de dados"
+      - "ciência de dados"
+      - "administrador de dados"
+      - "governança de dados"
+      - "inteligência de dados"
+      - "modelagem de dados"
+      - "estágio ti"
+      - "estagio ti"
+      - "estágio dados"
+      - "estagio dados"
+      - "estágio banco de dados"
+      - "estagio banco de dados"
+      - "suporte ti"
+      - "desenvolvedor"
+      - "dev"
+      - "programador"
+      - "software"
+      - "power bi"
+      - "bi"
+      - "python"
+  # Prioridade 2: Oportunidades Gerais que cumpram o piso salarial (Telemarketing / SAC / Atendimento / Administrativo)
+  geral:
+    prioridade: 2
+    termos_chave:
+      - "operador de telemarketing"
+      - "telemarketing"
+      - "operador de atendimento"
+      - "atendente de sac"
+      - "atendimento ao cliente"
+      - "assistente administrativo"
+      - "auxiliar administrativo"
