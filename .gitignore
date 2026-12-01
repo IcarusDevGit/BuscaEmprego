@@ -6,10 +6,15 @@ __pycache__/
 *$py.class
 .pytest_cache/
 
-# Variáveis de ambiente e segredos locais
+# Variáveis de ambiente, perfil pessoal e segredos locais
 .env
 .env.*
 !.env.example
+config/perfil.yaml
+!config/perfil.example.yaml
+curriculo.md
+curriculo_exemplo.pdf
+certificações.md
 
 # Bancos de dados e relatórios gerados localmente
 *.db
@@ -20,3 +25,6 @@ relatorios/
 # Sistema operacional e editores
 .DS_Store
 Thumbs.db
+
+# Builds SAM / AWS
+.aws-sam/

@@ -105,3 +105,27 @@ def test_gupy_collector_optional_filters():
     assert params["workplaceType"] == "on-site"
 
 
+def test_gupy_collector_preserves_workplace_type_across_pages():
+    captured_requests = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured_requests.append(request)
+        offset = int(request.url.params.get("offset", 0))
+        if offset == 0:
+            itens = [
+                {"id": i, "name": f"Vaga {i}", "careerPageName": "Corp", "workplaceType": "on-site"}
+                for i in range(50)
+            ]
+        else:
+            itens = []
+        return httpx.Response(200, json={"data": itens})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    collector = GupyCollector(client=client, max_paginas=2)
+    collector.coletar(["sql"], workplace_type=None)
+
+    assert len(captured_requests) == 2
+    assert "workplaceType" not in captured_requests[0].url.params
+    assert "workplaceType" not in captured_requests[1].url.params
+
+

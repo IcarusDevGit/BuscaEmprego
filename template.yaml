@@ -1,0 +1,109 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  BuscaEmprego - Coleta diária agendada (Empregos e Freelance) na AWS Free Plan
+  com persistência em PostgreSQL remoto (Neon) e segredo via SSM SecureString.
+
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
+
+Parameters:
+  ScheduleExpression:
+    Type: String
+    Default: "cron(0 11 * * ? *)"
+    Description: Expressão EventBridge Scheduler (11:00 UTC = 08:00 BRT)
+  DatabaseUrlSsmParamName:
+    Type: String
+    Default: "/buscaemprego/database-url"
+    AllowedPattern: "^/[a-zA-Z0-9_./-]+$"
+    Description: Nome do parâmetro SecureString no AWS SSM Parameter Store com a DATABASE_URL do Neon
+  EnableJooble:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Habilitar Jooble na execução diária (requer JOOBLE_API_KEY configurada se true)
+  EnableAdzuna:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Habilitar Adzuna na execução diária (desativada por padrão para proteger cota)
+  EnableGoogleJobs:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Habilitar Google Jobs na execução diária (desativado por padrão para proteger cota)
+
+Transform: AWS::Serverless-2016-10-31
+
+Resources:
+  BuscaEmpregoDLQ:
+    Type: AWS::SQS::Queue
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: "Captura falhas assíncronas de invocações agendadas da Lambda sem custo adicional no Always Free"
+        must: "Manter retenção de mensagens para diagnóstico de falhas assíncronas"
+    Properties:
+      MessageRetentionPeriod: 1209600
+
+  BuscaEmpregoDailyFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: python3.12
+      BuildProperties:
+        RequirementsFile: requirements-lambda.txt
+      com.aws.cloudformation.Context:
+        why: "Executa diariamente a coleta de Empregos e Freelance em runtime Python 3.12 gravando no Neon"
+        must: "Ler DATABASE_URL exclusivamente via SSM SecureString em runtime e ficar na região selecionada"
+    Properties:
+      CodeUri: .
+      Handler: src.lambda_handler.handler
+      Runtime: python3.12
+      MemorySize: 512
+      Timeout: 300
+      DeadLetterQueue:
+        Type: SQS
+        TargetArn: !GetAtt BuscaEmpregoDLQ.Arn
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - ssm:GetParameter
+              Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${DatabaseUrlSsmParamName}"
+      Environment:
+        Variables:
+          DATABASE_URL_SSM_PARAM: !Ref DatabaseUrlSsmParamName
+          ENABLE_JOOBLE: !Ref EnableJooble
+          ENABLE_ADZUNA: !Ref EnableAdzuna
+          ENABLE_GOOGLE_JOBS: !Ref EnableGoogleJobs
+      Events:
+        DailySchedule:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: !Ref ScheduleExpression
+            Description: "Executa coleta diária de Empregos e Freelance do BuscaEmprego"
+            State: ENABLED
+            FlexibleTimeWindow:
+              Mode: "OFF"
+
+  BuscaEmpregoDailyLogGroup:
+    Type: AWS::Logs::LogGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: "Restringe retenção de logs da Lambda para permanecer dentro do limite Always Free de CloudWatch Logs"
+        must: "Manter RetentionInDays curto (14 dias) e nome sincronizado com a função Lambda"
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${BuscaEmpregoDailyFunction}"
+      RetentionInDays: 14
+
+Outputs:
+  DailyFunctionArn:
+    Description: ARN da função AWS Lambda de coleta diária
+    Value: !GetAtt BuscaEmpregoDailyFunction.Arn
+  DailyFunctionName:
+    Description: Nome físico da função AWS Lambda para invocações manuais e logs
+    Value: !Ref BuscaEmpregoDailyFunction
+  DeadLetterQueueUrl:
+    Description: URL da fila SQS DLQ para invocações assíncronas com falha
+    Value: !Ref BuscaEmpregoDLQ

@@ -9,7 +9,8 @@ import subprocess
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
-from src.models import Vaga
+from src.models import Vaga, VagaRaw
+from src.salary_parser import parse_salary
 
 TRACKING_PARAMS = {
     "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
@@ -266,5 +267,63 @@ def is_vaga_encerrada(
                 return True, f"Vaga expirada (publicada há {idade_dias} dias; limite {max_dias_publicacao})"
 
     return False, None
+
+
+def convert_raw_to_vaga(
+    raw: VagaRaw,
+    *,
+    categoria: str = "GERAL",
+    prioridade: int = 2,
+    status: str = "NOVA",
+    motivo_descarte: Optional[str] = None,
+    tipo_oportunidade: Optional[str] = None,
+    localizacao_default: Optional[str] = None,
+    modalidade_default: Optional[str] = None,
+    preserve_foreign_salary: bool = False,
+    clean_description: bool = True,
+) -> Vaga:
+    """Converte `VagaRaw` em `Vaga` normalizada compartilhando hash, URL, salário e descrição."""
+    clean_url = sanitize_url(raw.link)
+    hash_uid = generate_hash_uid(raw.empresa, raw.titulo, clean_url or raw.id_externo)
+
+    if preserve_foreign_salary:
+        sal_min = raw.salario_min if (raw.salario_min and raw.salario_min > 0) else None
+        sal_max = raw.salario_max if (raw.salario_max and raw.salario_max > 0) else None
+        sal_texto = raw.salario_bruto_texto.strip() if raw.salario_bruto_texto else None
+        if sal_min is None and sal_max is None and sal_texto:
+            if "r$" in sal_texto.lower():
+                sal_min, sal_max, _ = parse_salary(sal_texto)
+        elif (sal_min is not None or sal_max is not None) and not sal_texto:
+            _, _, sal_texto = parse_salary(None, sal_min, sal_max)
+    else:
+        sal_min, sal_max, sal_texto = parse_salary(
+            raw.salario_bruto_texto,
+            raw.salario_min,
+            raw.salario_max,
+        )
+
+    descricao = clean_job_description(raw.descricao) if clean_description else raw.descricao
+    tipo_final = (tipo_oportunidade or raw.tipo_oportunidade or "EMPREGO").upper()
+
+    return Vaga(
+        hash_uid=hash_uid,
+        titulo=raw.titulo,
+        empresa=raw.empresa,
+        localizacao=raw.localizacao or localizacao_default,
+        modalidade=raw.modalidade or modalidade_default,
+        salario_min=sal_min,
+        salario_max=sal_max,
+        salario_texto=sal_texto,
+        categoria=categoria,
+        prioridade=prioridade,
+        link=clean_url or raw.link,
+        fonte=raw.fonte,
+        descricao=descricao,
+        data_publicacao=raw.data_publicacao,
+        status=status,
+        motivo_descarte=motivo_descarte,
+        tipo_oportunidade=tipo_final,
+        atributos_extras=raw.atributos_extras,
+    )
 
 

@@ -104,3 +104,20 @@ def test_atualizar_descricoes_pendentes_gupy_github_remotive_e_403(tmp_path):
     assert "Remote Python role" in (por_id["r1"].descricao or "")
     assert por_id["a1"].descricao is None
     assert por_id["desc_ign"].descricao is None
+
+
+def test_atualizar_descricoes_pendentes_respeita_limite(tmp_path):
+    db = DatabaseManager(db_path=str(tmp_path / "enrich_limit.db"))
+    for idx in range(4):
+        db.salvar_vaga(_make_vaga(f"g{idx}", "gupy", f"https://empresa.gupy.io/job/{idx}"))
+
+    gupy_html = (
+        '<html><script id="__NEXT_DATA__">'
+        + json.dumps({"props": {"pageProps": {"job": {"prerequisites": "<ul><li>SQL</li></ul>"}}}})
+        + "</script></html>"
+    )
+    client = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(200, text=gupy_html)))
+    resumo = atualizar_descricoes_pendentes(db, client=client, limite=2, max_workers=1)
+
+    assert resumo["analisadas"] == 2
+    assert resumo["atualizadas"] == 2

@@ -6,7 +6,7 @@ import yaml
 
 from src.models import VagaRaw, Vaga
 from src.salary_parser import parse_salary
-from src.utils import clean_job_description, generate_hash_uid, is_vaga_encerrada, sanitize_url
+from src.utils import convert_raw_to_vaga, is_vaga_encerrada
 
 
 class FilterEngine:
@@ -87,18 +87,24 @@ class FilterEngine:
         Avalia uma VagaRaw e retorna uma Vaga com status 'NOVA' ou 'DESCARTADA'
         e a devida prioridade e categoria atribuídas.
         """
-        clean_url = sanitize_url(vaga_raw.link)
-        hash_uid = generate_hash_uid(vaga_raw.empresa, vaga_raw.titulo, clean_url or vaga_raw.id_externo)
-
-        sal_min, sal_max, sal_texto = parse_salary(
+        sal_min, sal_max, _ = parse_salary(
             vaga_raw.salario_bruto_texto,
             vaga_raw.salario_min,
-            vaga_raw.salario_max
+            vaga_raw.salario_max,
         )
 
         titulo_lower = vaga_raw.titulo.lower()
         desc = vaga_raw.descricao or ""
-        descricao_limpa = clean_job_description(vaga_raw.descricao)
+
+        def _descartar(motivo: str, clean_desc: bool = False) -> Vaga:
+            return convert_raw_to_vaga(
+                vaga_raw,
+                categoria="DESCARTADA",
+                prioridade=99,
+                status="DESCARTADA",
+                motivo_descarte=motivo,
+                clean_description=clean_desc,
+            )
 
         # 0. Filtro de Vagas Encerradas / Expiradas
         encerrada, motivo_encerrada = is_vaga_encerrada(
@@ -109,93 +115,26 @@ class FilterEngine:
             max_dias_publicacao=self.max_dias_publicacao,
         )
         if encerrada:
-            return Vaga(
-                hash_uid=hash_uid,
-                titulo=vaga_raw.titulo,
-                empresa=vaga_raw.empresa,
-                localizacao=vaga_raw.localizacao,
-                modalidade=vaga_raw.modalidade,
-                salario_min=sal_min,
-                salario_max=sal_max,
-                salario_texto=sal_texto,
-                categoria="DESCARTADA",
-                prioridade=99,
-                link=clean_url,
-                fonte=vaga_raw.fonte,
-                descricao=descricao_limpa,
-                data_publicacao=vaga_raw.data_publicacao,
-                status="DESCARTADA",
-                motivo_descarte=motivo_encerrada,
-                atributos_extras=vaga_raw.atributos_extras,
-            )
+            return _descartar(motivo_encerrada or "Vaga encerrada", clean_desc=True)
 
         # 1. Filtro Eliminatório de Título (Rígido)
         for termo in self.eliminatorios_titulo:
             if re.search(r"\b" + re.escape(termo) + r"\b", titulo_lower):
-                return Vaga(
-                    hash_uid=hash_uid,
-                    titulo=vaga_raw.titulo,
-                    empresa=vaga_raw.empresa,
-                    localizacao=vaga_raw.localizacao,
-                    modalidade=vaga_raw.modalidade,
-                    salario_min=sal_min,
-                    salario_max=sal_max,
-                    salario_texto=sal_texto,
-                    categoria="DESCARTADA",
-                    prioridade=99,
-                    link=clean_url,
-                    fonte=vaga_raw.fonte,
-                    data_publicacao=vaga_raw.data_publicacao,
-                    status="DESCARTADA",
-                    motivo_descarte=f"Título contém termo eliminatório: '{termo}'",
-                    atributos_extras=vaga_raw.atributos_extras
-                )
+                return _descartar(f"Título contém termo eliminatório: '{termo}'")
 
         # 2. Filtro Eliminatório de Descrição (Contextual Regex)
         if desc:
             for pattern in self.eliminatorios_desc_regex:
                 match = pattern.search(desc)
                 if match:
-                    return Vaga(
-                        hash_uid=hash_uid,
-                        titulo=vaga_raw.titulo,
-                        empresa=vaga_raw.empresa,
-                        localizacao=vaga_raw.localizacao,
-                        modalidade=vaga_raw.modalidade,
-                        salario_min=sal_min,
-                        salario_max=sal_max,
-                        salario_texto=sal_texto,
-                        categoria="DESCARTADA",
-                        prioridade=99,
-                        link=clean_url,
-                        fonte=vaga_raw.fonte,
-                        data_publicacao=vaga_raw.data_publicacao,
-                        status="DESCARTADA",
-                        motivo_descarte=f"Descrição contém padrão impeditivo: '{match.group(0)}'",
-                        atributos_extras=vaga_raw.atributos_extras
-                    )
+                    return _descartar(f"Descrição contém padrão impeditivo: '{match.group(0)}'")
 
         # 3. Validação de Piso Salarial (apenas se informado e maior que zero)
         if sal_min is not None and sal_min > 0:
             sal_referencia = sal_max if sal_max is not None else sal_min
             if sal_referencia < self.piso_salarial:
-                return Vaga(
-                    hash_uid=hash_uid,
-                    titulo=vaga_raw.titulo,
-                    empresa=vaga_raw.empresa,
-                    localizacao=vaga_raw.localizacao,
-                    modalidade=vaga_raw.modalidade,
-                    salario_min=sal_min,
-                    salario_max=sal_max,
-                    salario_texto=sal_texto,
-                    categoria="DESCARTADA",
-                    prioridade=99,
-                    link=clean_url,
-                    fonte=vaga_raw.fonte,
-                    data_publicacao=vaga_raw.data_publicacao,
-                    status="DESCARTADA",
-                    motivo_descarte=f"Salário informado (R$ {sal_referencia:.2f}) abaixo do piso mínimo de R$ {self.piso_salarial:.2f}",
-                    atributos_extras=vaga_raw.atributos_extras
+                return _descartar(
+                    f"Salário informado (R$ {sal_referencia:.2f}) abaixo do piso mínimo de R$ {self.piso_salarial:.2f}"
                 )
 
         # 4. Classificação por Prioridade e Categoria
@@ -237,47 +176,16 @@ class FilterEngine:
             categoria = "GERAL"
             prioridade = self.config.get("grupos_interesse", {}).get("geral", {}).get("prioridade", 2)
 
-        descricao_limpa = clean_job_description(vaga_raw.descricao)
-
         # 5. Filtro de Localização Segmentado por Categoria
         loc_valida, motivo_loc = self.validar_localizacao(vaga_raw.localizacao, vaga_raw.modalidade, categoria)
         if not loc_valida:
-            return Vaga(
-                hash_uid=hash_uid,
-                titulo=vaga_raw.titulo,
-                empresa=vaga_raw.empresa,
-                localizacao=vaga_raw.localizacao,
-                modalidade=vaga_raw.modalidade,
-                salario_min=sal_min,
-                salario_max=sal_max,
-                salario_texto=sal_texto,
-                categoria="DESCARTADA",
-                prioridade=99,
-                link=clean_url,
-                fonte=vaga_raw.fonte,
-                descricao=descricao_limpa,
-                data_publicacao=vaga_raw.data_publicacao,
-                status="DESCARTADA",
-                motivo_descarte=motivo_loc,
-                atributos_extras=vaga_raw.atributos_extras
-            )
+            return _descartar(motivo_loc or "Localização fora do escopo", clean_desc=True)
 
-        return Vaga(
-            hash_uid=hash_uid,
-            titulo=vaga_raw.titulo,
-            empresa=vaga_raw.empresa,
-            localizacao=vaga_raw.localizacao,
-            modalidade=vaga_raw.modalidade,
-            salario_min=sal_min,
-            salario_max=sal_max,
-            salario_texto=sal_texto,
+        return convert_raw_to_vaga(
+            vaga_raw,
             categoria=categoria,
             prioridade=prioridade,
-            link=clean_url,
-            fonte=vaga_raw.fonte,
-            descricao=descricao_limpa,
-            data_publicacao=vaga_raw.data_publicacao,
             status="NOVA",
             motivo_descarte=None,
-            atributos_extras=vaga_raw.atributos_extras
+            clean_description=True,
         )

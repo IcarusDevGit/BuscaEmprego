@@ -123,3 +123,47 @@ def test_search_service_calls_adzuna_only_when_explicitly_enabled(tmp_path):
     assert res["fontes_consultadas"] == ["adzuna"]
     assert res["novas_salvas"] == 1
     assert res["vagas"][0].salario_min == 4500.0
+
+
+def test_search_service_execucao_paralela_isola_falha_de_fonte(tmp_path):
+    db = DatabaseManager(db_path=str(tmp_path / "parallel.db"))
+
+    gupy_client = httpx.Client(
+        transport=httpx.MockTransport(
+            lambda req: httpx.Response(
+                200,
+                json={
+                    "data": [
+                        {
+                            "id": 2001,
+                            "name": "Estágio em SQL",
+                            "careerPageName": "DataRio",
+                            "city": "Rio de Janeiro",
+                            "state": "RJ",
+                            "workplaceType": "remote",
+                            "isRemoteWork": True,
+                            "jobUrl": "https://datario.gupy.io/job/2001",
+                        }
+                    ]
+                },
+            )
+        )
+    )
+
+    class BrokenCollector:
+        def coletar(self, **kwargs):
+            raise RuntimeError("Timeout simulado")
+
+    service = SearchService(
+        db=db,
+        gupy_collector=GupyCollector(client=gupy_client, max_paginas=1),
+        github_collector=BrokenCollector(),
+    )
+    res = service.buscar_sob_demanda(
+        termos=["sql"],
+        use_gupy=True,
+        use_github=True,
+    )
+    assert res["coletadas"] == 1
+    assert res["novas_salvas"] == 1
+    assert res["fontes_consultadas"] == ["gupy", "github_brasil"]

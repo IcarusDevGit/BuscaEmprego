@@ -1,0 +1,20 @@
+# Tasks: analise-perfil-ia
+
+## 1. Persistência de Pareceres IA no SQLite
+
+- [x] 1.1 Estender `Vaga` (`src/models.py`) com os campos opcionais de parecer IA (`ia_compatibilidade`, `ia_score`, `ia_resumo`, `ia_pontos_fortes`, `ia_gaps`, `ia_perfil_hash`, `ia_analisada_em`) e atualizar `DatabaseManager` (`src/database.py`) com DDL, migração idempotente via `PRAGMA table_info(vagas)`, proteção contra sobrescrita em `salvar_vaga(...)`, leitura em `listar_vagas(...)` e método `salvar_analise_ia(...)` que preserva o `status` manual. Verificar criando/migrando um banco de teste em arquivo temporário via pytest.
+- [x] 1.2 Adicionar testes unitários em `tests/test_database_ai_analysis.py` cobrindo migração de banco legado sem colunas `ia_*`, gravação e leitura de pareceres (`ALTA`/`MEDIA`/`BAIXA`), preservação de `status` (`NOVA`/`FAVORITA`/`DESCARTADA`) ao gravar parecer e preservação do parecer IA após reingestão por `salvar_vaga(...)`. Verificar executando `.\.venv\Scripts\pytest tests/test_database_ai_analysis.py -v`.
+
+## 2. Serviço de Lotes Incremental e CLI Auxiliar
+
+- [x] 2.1 Implementar `AIMatchingService` (`src/services/ai_matching_service.py`) com carregamento e validação do perfil ativo (`salvo=True` por padrão ou flag explícita de template), resumo de pendências (`resumo`), extração incremental em lotes filtráveis por `tipo_oportunidade` (`EMPREGO`, `FREELANCE` ou ambos) evitando vagas descartadas, sem descrição ou já avaliadas para o `perfil_hash` atual, suporte opcional a enriquecimento prévio de descrições, gravação validada via Pydantic de pareceres em lote e geração opcional de relatório Markdown em `relatorios/`. Verificar com testes unitários em `tests/test_ai_matching_service.py` cobrindo invalidação por mudança de `perfil_hash`, exclusão de descartadas/já avaliadas e validação de pareceres.
+- [x] 2.2 Adicionar ponto de entrada CLI em `src/services/ai_matching_service.py` (executável via `python -m src.services.ai_matching_service`) suportando os subcomandos `resumo`, `extrair-lote` e `salvar-pareceres`, e cobrir o fluxo CLI em `tests/test_ai_matching_service.py`. Verificar executando `.\.venv\Scripts\pytest tests/test_ai_matching_service.py -v` e `.\.venv\Scripts\python -m src.services.ai_matching_service --help`.
+
+## 3. Skill do Agente (`.agents/skills/analisar-vagas/`)
+
+- [x] 3.1 Criar `.agents/skills/analisar-vagas/SKILL.md` com metadados YAML válidos e instruções completas para o agente: verificar `resumo`, extrair lotes enxutos via `extrair-lote`, aplicar critérios diferenciados para `EMPREGO` vs `FREELANCE` conforme `config/perfil.yaml` e escala objetiva (`ALTA` 75–100, `MEDIA` 45–74, `BAIXA` 0–44), gravar os vereditos via `salvar-pareceres` e apresentar curadoria ranqueada sem alterar status manuais. Verificar validando o frontmatter YAML, existência de scripts referenciados e presença no workspace em teste unitário de contrato em `tests/test_ai_skill_contract.py` (`.\.venv\Scripts\pytest tests/test_ai_skill_contract.py -v`).
+
+## 4. Visualização e Filtros na Interface Streamlit
+
+- [x] 4.1 Adicionar helpers de filtragem e ordenação por compatibilidade IA (`filtrar_por_compatibilidade_ia` e detecção de `perfil_hash` desatualizado) em `app.py` (ou `src/matching_ui.py` importado por `app.py`) e integrá-los nas abas `📂 Explorar Vagas` e `🛠️ Vagas Freelance` com filtro (`Todas`, `🟢 Alta`, `🟡 Média`, `🔴 Baixa`, `⏳ Não analisada`) e opção de ordenar por maior score IA. Verificar com testes unitários dos helpers de filtro/ordenação em `tests/test_ai_matching_ui.py` executando `.\.venv\Scripts\pytest tests/test_ai_matching_ui.py -v`.
+- [x] 4.2 Atualizar o renderizador de cards em `app.py` (`_render_batch_and_listagem`) para exibir selo visual da compatibilidade salva (`ALTA`/`MEDIA`/`BAIXA` + score), alerta discreto quando `ia_perfil_hash` divergir do perfil ativo e expander `🤖 Parecer IA — Resumo e Gaps` com resumo, pontos fortes e gaps. Verificar executando `.\.venv\Scripts\pytest -v` na suíte completa e `.\.venv\Scripts\python -c "import app; print('OK')"`.

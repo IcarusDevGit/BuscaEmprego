@@ -1,0 +1,96 @@
+# Modelo de perfil de usuário para análise de compatibilidade de vagas e freelas.
+# Copie para config/perfil.yaml (ignorado no Git) ou preencha pela aba "👤 Meu Perfil" no Streamlit.
+
+elegibilidade_formacao:
+  escolaridade_atual: SUPERIOR_CURSANDO # ENSINO_MEDIO_COMPLETO | TECNICO | SUPERIOR_CURSANDO | SUPERIOR_COMPLETO | POS_GRADUACAO
+  curso: "Análise e Desenvolvimento de Sistemas"
+  instituicao: ""
+  status_curso: CURSANDO # NAO_INICIADO | CURSANDO | CONCLUIDO | TRANCADO
+  semestre_atual: 2
+  previsao_conclusao: "2027-12"
+  turno_livre:
+    - manha
+    - tarde
+  elegivel_pcd: false
+  aceitar_banco_talentos: true
+
+experiencia_portfolio:
+  meses_experiencia_ti: 0
+  meses_experiencia_geral: 0
+  cargos_anteriores: []
+  projetos_praticos:
+    - "Sistema BuscaEmprego (Python, SQLite, APIs REST, Streamlit e Pytest)"
+  resumo_profissional: "Estudante de tecnologia com foco prático em Python, SQL e automações."
+
+competencias_tecnicas:
+  domino:
+    - Python
+    - SQL
+    - SQLite
+    - Git
+  intermediario:
+    - PostgreSQL
+    - APIs REST
+    - Web Scraping
+    - Streamlit
+  basico_estudando:
+    - Power BI
+    - Docker
+    - Cloud (AWS/Azure/GCP)
+  evitar:
+    - SAP ABAP
+    - PHP legado
+
+competencias_gerais:
+  pacote_office_excel: INTERMEDIARIO # NENHUM | BASICO | INTERMEDIARIO | AVANCADO
+  atendimento_sac_receptivo: true
+  rotinas_administrativas: true
+  telemarketing_ativo_vendas: false
+  outras_habilidades:
+    - Organização
+    - Comunicação escrita
+
+idiomas:
+  ingles_leitura: INTERMEDIARIO # NENHUM | BASICO | INTERMEDIARIO | AVANCADO | FLUENTE
+  ingles_escrita: BASICO
+  ingles_conversacao: BASICO
+  espanhol: BASICO
+
+logistica_preferencias:
+  tipos_oportunidade_alvo:
+    - EMPREGO
+    - FREELANCE
+  niveis_emprego_aceitos:
+    - ESTAGIO
+    - JUNIOR
+    - ASSISTENTE
+    - OPERACIONAL
+  modalidades_aceitas:
+    - REMOTO
+    - HIBRIDO
+    - PRESENCIAL
+  regioes_aceitas:
+    - Rio de Janeiro
+    - Niterói
+    - Remoto
+  turnos_disponiveis:
+    - manha
+    - tarde
+  aceita_escala_6x1: false
+  possui_cnh: false
+  pretensao_minima_clt_brl: 1500.0
+  ticket_minimo_freela_brl: 250.0
+  ticket_minimo_freela_usd: 50.0
+  disponibilidade_semanal_freela_horas: 15
+  escopos_freela_interesse:
+    - automação
+    - web scraping
+    - sql e bancos de dados
+    - apis python
+    - dashboards
+
+criterios_ia:
+  tolerancia_experiencia_extra_meses: 12
+  peso_projetos_pessoais: ALTO # ALTO | MEDIO | BAIXO
+  exigir_graduacao_concluida_para_alta: false
+  observacoes_extras: "Considerar projetos pessoais sólidos em Python/SQL como evidência positiva para estágio, júnior e projetos freelance."

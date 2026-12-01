@@ -193,6 +193,7 @@ def atualizar_descricoes_pendentes(
     client: Optional[httpx.Client] = None,
     incluir_descartadas: bool = False,
     max_workers: int = 6,
+    limite: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
     Percorre vagas sem `descricao` no banco, consulta os links/fontes suportados
@@ -205,6 +206,8 @@ def atualizar_descricoes_pendentes(
         if not (v.descricao and v.descricao.strip())
         and (incluir_descartadas or v.status != "DESCARTADA")
     ]
+    if limite is not None and limite > 0:
+        pendentes = pendentes[:limite]
 
     resumo: Dict[str, Any] = {
         "analisadas": len(pendentes),
@@ -299,7 +302,7 @@ def descartar_vagas_encerradas_no_banco(
     Marca como DESCARTADA as vagas ainda com status `NOVA` no banco que estejam
     encerradas ou expiradas, preservando vagas `FAVORITA`, `VISTA` e `CANDIDATADO`.
     """
-    descartadas = 0
+    atualizacoes = []
     for vaga in db.listar_vagas(status="NOVA"):
         encerrada, motivo = is_vaga_encerrada(
             titulo=vaga.titulo,
@@ -308,9 +311,9 @@ def descartar_vagas_encerradas_no_banco(
             atributos_extras=vaga.atributos_extras,
             max_dias_publicacao=max_dias_publicacao,
         )
-        if encerrada and db.atualizar_status(vaga.hash_uid, "DESCARTADA", motivo_descarte=motivo):
-            descartadas += 1
-    return descartadas
+        if encerrada:
+            atualizacoes.append((vaga.hash_uid, "DESCARTADA", motivo))
+    return db.atualizar_status_lote(atualizacoes)
 
 
 if __name__ == "__main__":

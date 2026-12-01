@@ -125,3 +125,26 @@ def test_ajustar_pagina_limites():
     assert ajustar_pagina(3, 5) == 3
     assert ajustar_pagina(10, 5) == 5
     assert ajustar_pagina(4, 0) == 1
+
+
+def test_cache_carregar_vagas_e_invalidacao_em_escrita(tmp_path):
+    from unittest.mock import patch
+    from app import atualizar_status_e_invalidar, carregar_vagas_por_tipo, invalidar_cache_vagas
+    from src.database import DatabaseManager
+
+    db = DatabaseManager(db_path=str(tmp_path / "cache_test.db"), database_url="")
+    db.salvar_vaga(_vaga("cache-1", status="NOVA"))
+    invalidar_cache_vagas()
+
+    with patch.object(db, "listar_vagas", wraps=db.listar_vagas) as spy_listar:
+        res1 = carregar_vagas_por_tipo(db, "EMPREGO", use_cache=True)
+        res2 = carregar_vagas_por_tipo(db, "EMPREGO", use_cache=True)
+        assert len(res1) == 1
+        assert len(res2) == 1
+        assert res1[0].status == "NOVA"
+        assert spy_listar.call_count == 1
+
+        atualizar_status_e_invalidar(db, "cache-1", "FAVORITA")
+        res3 = carregar_vagas_por_tipo(db, "EMPREGO", use_cache=True)
+        assert res3[0].status == "FAVORITA"
+        assert spy_listar.call_count == 2
